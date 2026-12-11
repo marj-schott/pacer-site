@@ -1,0 +1,112 @@
+{
+  "events": [
+    {
+      "title": "Software Started",
+      "description": "Initiated in IN2 Startup Incubator",
+      "startDate": "2017",
+      "endDate": "2018",
+      "photo": null,
+      "partners": null,
+      "links": "https://www.nlr.gov"
+    },
+    {
+      "title": "Intro Physical Laboratory",
+      "description": "Commercial bulding research infrastructure.",
+      "startDate": "2018",
+      "endDate": "2019",
+      "photo": "placeholder",
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "First Cybersecurity Project",
+      "description": null,
+      "startDate": "2019",
+      "endDate": "2022",
+      "photo": null,
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "New Feature",
+      "description": "Industry communication standards",
+      "startDate": "2022",
+      "endDate": "2023",
+      "photo": null,
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "NRL Research Infrastructure Build Out",
+      "description": null,
+      "startDate": "2022",
+      "endDate": "2023",
+      "photo": null,
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "Start to scale",
+      "description": "Grows to include additional laboratories at NLR",
+      "startDate": "2022",
+      "endDate": "2023",
+      "photo": null,
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "Added Thermal Energy Systems",
+      "description": null,
+      "startDate": "2023",
+      "endDate": "2028",
+      "photo": null,
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "New Feature",
+      "description": "DERMS for buildings research",
+      "startDate": "2023",
+      "endDate": "2024",
+      "photo": null,
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "Large Research Projects",
+      "description": "DoW/ESTCP OpenADR on islanded microgrid",
+      "startDate": "2023",
+      "endDate": "2024",
+      "photo": "placeholder",
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "Large Research Projects",
+      "description": "CESER-funded emulation effort focused on grid impacts of the cyber attacks on behind-the-meter energy equipment",
+      "startDate": "2024",
+      "endDate": "2026",
+      "photo": null,
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "Evoles to Modular and Flexible Ecosystem of Capabilities",
+      "description": "Support commercial HVAC Challenge with novel HIL/CHIL capabilities",
+      "startDate": "2025",
+      "endDate": "2026",
+      "photo": null,
+      "partners": null,
+      "links": null
+    },
+    {
+      "title": "Industrial Load Flexibility with Data Center focus",
+      "description": null,
+      "startDate": "2026",
+      "endDate": "2027",
+      "photo": null,
+      "partners": null,
+      "links": null
+    }
+  ]
+}

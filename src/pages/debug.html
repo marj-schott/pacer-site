@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Debug Timeline</title>
+<style>
+  body { font-family: monospace; padding: 20px; background: #f5f7fa; }
+  h1 { color: #1d3040; }
+  table { border-collapse: collapse; width: 100%; background: white; }
+  th, td { border: 1px solid #cbd6de; padding: 8px 12px; text-align: left; }
+  th { background: #e5ecf2; font-weight: bold; }
+  .error { color: red; font-weight: bold; }
+  .success { color: green; font-weight: bold; }
+  pre { background: #f0f4f8; padding: 12px; border-radius: 6px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Timeline Data Debug</h1>
+<p>Checking if bars are positioned correctly from JSON dates...</p>
+
+<div id="debug-output"></div>
+
+<script>
+async function debug() {
+  const output = document.getElementById('debug-output');
+  
+  try {
+    const response = await fetch('./timeline-data.json');
+    const data = await response.json();
+    
+    output.innerHTML = '<h2>✅ JSON Loaded Successfully</h2>';
+    
+    let html = '<p><strong>Total events:</strong> ' + data.events.length + '</p>';
+    html += '<table><tr><th>#</th><th>Title</th><th>Start</th><th>End</th><th>Duration</th><th>Left (px)</th><th>Width (px)</th></tr>';
+    
+    data.events.forEach((e, i) => {
+      const start = Number(e.startDate);
+      const end = Number(e.endDate);
+      const left = (start - 2017) * 240;
+      const width = (end - start) * 240;
+      const duration = end - start;
+      
+      let bgColor = i % 2 === 0 ? '#f9fafb' : 'white';
+      if (e.title.includes('Industrial Load')) {
+        bgColor = '#fef3c7';
+      }
+      
+      html += `<tr style="background: ${bgColor};">`;
+      html += `<td>${i + 1}</td>`;
+      html += `<td>${e.title}</td>`;
+      html += `<td>${start}</td>`;
+      html += `<td>${end}</td>`;
+      html += `<td>${duration} year${duration !== 1 ? 's' : ''}</td>`;
+      html += `<td>${left}</td>`;
+      html += `<td>${width}</td>`;
+      html += '</tr>';
+    });
+    
+    html += '</table>';
+    
+    // Find Industrial Load event
+    const industrialEvent = data.events.find(e => e.title.includes('Industrial Load'));
+    if (industrialEvent) {
+      const start = Number(industrialEvent.startDate);
+      const end = Number(industrialEvent.endDate);
+      html += '<h2>Industrial Load Flexibility Entry</h2>';
+      html += '<pre>' + JSON.stringify(industrialEvent, null, 2) + '</pre>';
+      html += `<p><strong>Calculation:</strong></p>`;
+      html += `<p>Start: ${start}, End: ${end}</p>`;
+      html += `<p>Left = (${start} - 2017) × 240 = ${(start - 2017) * 240}px</p>`;
+      html += `<p>Width = (${end} - ${start}) × 240 = ${(end - start) * 240}px</p>`;
+      html += `<p><span class="success">✅ Bar should display from 2026 to 2027</span></p>`;
+    }
+    
+    output.innerHTML += html;
+  } catch (error) {
+    output.innerHTML = '<p class="error">❌ Error loading JSON: ' + error.message + '</p>';
+  }
+}
+
+debug();
+</script>
+</body>
+</html>
