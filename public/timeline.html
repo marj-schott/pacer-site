@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>timeline.html</title>
+  <link rel="stylesheet" href="./site-navigation.css">
+  <script src="./site-navigation.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #233447;
+      background: #f5f7fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 0;
+    }
+
+    main {
+      width: 100%;
+      padding: clamp(16px, 3vw, 36px);
+      padding-left: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      padding-left: 10%;
+      color: #547a89;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      padding-left: 10%;
+      color: #1d3040;
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: -.035em;
+    }
+
+    .subtitle, .scroll-hint { color: #71818e; }
+    .subtitle { margin: 10px 0 0; padding-left: 10%; font-size: 15px; }
+    .scroll-hint { margin: 20px 0 0; padding-left: 10%; font-size: 13px; font-weight: 700; }
+
+    .timeline-scroll {
+      overflow-x: auto;
+      padding: 0 24px 20px;
+    }
+
+    .timeline {
+      position: relative;
+      width: 1980px;
+      margin: 68px 0 0;
+    }
+
+    .lanes {
+      display: grid;
+      gap: 18px;
+    }
+
+    .above-cards { margin-bottom: 70px; }
+    .above-bars { margin-bottom: 28px; }
+    .below-bars { margin-top: 50px; }
+    .below-cards { margin-top: 38px; }
+    .bar-lanes { gap: 6px; }
+
+    .lane {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bubble, .event-bar {
+      grid-area: 1 / 1;
+    }
+
+    .bubble {
+      position: relative;
+      z-index: 1;
+      width: var(--bubble-width, 250px);
+      margin-left: var(--bubble-left);
+      padding: 20px 22px;
+      border: 1px solid var(--bubble-border);
+      border-radius: 12px;
+      background: var(--bubble-background);
+    }
+
+    .above-cards .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--bar-color);
+      border-radius: 0 0 11px 11px;
+    }
+
+    .below-cards .bubble::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--bar-color);
+      border-radius: 11px 11px 0 0;
+    }
+
+    .bubble-label {
+      display: block;
+      color: var(--label-color);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .date-range {
+      display: none;
+    }
+
+    .bubble p {
+      margin: 7px 0 0;
+      color: var(--text-color);
+      font-family: 'Roboto Condensed', sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .bubble.compact {
+      padding: 12px 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .compact .bubble-label { }
+    .compact p { line-height: 1.4; }
+
+    .above-cards .bubble { align-self: end; }
+    .below-cards .bubble { align-self: start; }
+
+    .connections {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .connections path {
+      fill: none;
+      stroke-width: 3;
+    }
+
+    .event-bar {
+      position: relative;
+      z-index: 1;
+      width: var(--bar-width);
+      height: 12px;
+      margin-left: var(--bar-left);
+      border-radius: 6px;
+      background: var(--bar-color);
+    }
+
+    .teal {
+      --bar-color: #2f9f8c; --connector-color: #62b9a9;
+      --bubble-border: #d5eae7; --bubble-background: #f1faf8;
+      --label-color: #187d70; --text-color: #2a4a49;
+    }
+    .orange {
+      --bar-color: #d09556; --connector-color: #d8aa77;
+      --bubble-border: #f0dfc9; --bubble-background: #fdf8f1;
+      --label-color: #a76a2a; --text-color: #614b35;
+    }
+    .blue {
+      --bar-color: #6889c3; --connector-color: #91a9d2;
+      --bubble-border: #d7e2f2; --bubble-background: #f3f7fd;
+      --label-color: #4a679a; --text-color: #2a4a49;
+    }
+    .purple {
+      --bar-color: #9c7ab6; --connector-color: #baa3cc;
+      --bubble-border: #e4d9ed; --bubble-background: #f9f5fc;
+      --label-color: #795b92; --text-color: #614b35;
+    }
+    .rose {
+      --bar-color: #c27380; --connector-color: #d7a0a9;
+      --bubble-border: #efdae0; --bubble-background: #fdf5f6;
+      --label-color: #a35362; --text-color: #68464d;
+    }
+    .slate {
+      --bar-color: #6995a3; --connector-color: #9abac3;
+      --bubble-border: #d7e8eb; --bubble-background: #f2f8f9;
+      --label-color: #4b7c88; --text-color: #395a62;
+    }
+    .indigo {
+      --bar-color: #5b6fb8; --connector-color: #8b9ccf;
+      --bubble-border: #d6dce9; --bubble-background: #f3f6fc;
+      --label-color: #4555a0; --text-color: #2a3d5c;
+    }
+    .emerald {
+      --bar-color: #2ea669; --connector-color: #67c399;
+      --bubble-border: #d0eae2; --bubble-background: #f0fbf7;
+      --label-color: #1b8a53; --text-color: #2a5a47;
+    }
+    .cyan {
+      --bar-color: #1b9fbb; --connector-color: #5fbdce;
+      --bubble-border: #d0e9f0; --bubble-background: #f0fbfc;
+      --label-color: #0d7d93; --text-color: #1a5a67;
+    }
+    .coral {
+      --bar-color: #d16b5a; --connector-color: #e09a89;
+      --bubble-border: #f0d9d3; --bubble-background: #fbf5f1;
+      --label-color: #a94d3f; --text-color: #6a3d35;
+    }
+    .violet {
+      --bar-color: #8b5fbf; --connector-color: #b08dd4;
+      --bubble-border: #e0d5f0; --bubble-background: #f7f3fc;
+      --label-color: #6d4a9f; --text-color: #4a3d60;
+    }
+    .amber {
+      --bar-color: #d4a537; --connector-color: #e1c165;
+      --bubble-border: #f0e3c8; --bubble-background: #fbf8f0;
+      --label-color: #a57d0f; --text-color: #6a5a2f;
+    }
+
+    .axis {
+      position: relative;
+      height: 2px;
+      background: #cbd6de;
+    }
+
+    .year {
+      position: absolute;
+      top: -5px;
+      color: #667987;
+      font-size: 14px;
+      font-weight: 600;
+      transform: translateX(-50%);
+    }
+
+    .year::before {
+      content: "";
+      display: block;
+      width: 12px;
+      height: 12px;
+      margin: 0 auto 13px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #91a5b1;
+      box-shadow: 0 0 0 1px #91a5b1;
+    }
+
+    .year::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -100vh;
+      width: 1px;
+      height: 200vh;
+      background: #cbd6de;
+      transform: translateX(-50%);
+      z-index: -1;
+    }
+
+    .photo-placeholder {
+      display: block;
+      width: 88px;
+      max-width: 100%;
+      height: 64px;
+      margin-top: 16px;
+      border: 1px solid #e4d3bd;
+      border-radius: 6px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .timeline-controls {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      justify-content: space-between;
+    }
+
+    .scroll-button {
+      display: none;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 48px;
+      height: 48px;
+      border: 2px solid #025589;
+      border-radius: 8px;
+      background: #025589;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .scroll-button:hover:not(:disabled) {
+      background: #003a69;
+      border-color: #003a69;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .scroll-button:active:not(:disabled) {
+      background: #002d52;
+      transform: translateY(-50%) scale(0.95);
+    }
+
+    .scroll-button:focus-visible {
+      outline: 3px solid #d3a133;
+      outline-offset: 3px;
+    }
+
+    .scroll-button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .scroll-button.scroll-left {
+      left: 12px;
+    }
+
+    .scroll-button.scroll-right {
+      right: 12px;
+    }
+
+    .scroll-button.visible {
+      display: flex;
+    }
+
+    .timeline-scroll-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0 60px;
+    }
+
+    @media (max-width: 480px) {
+      main { padding: 32px 28px 48px 0; }
+      .timeline { margin-top: 50px; }
+      .year { font-size: 12px; }
+      .scroll-button {
+        width: 44px;
+        height: 44px;
+        font-size: 28px;
+      }
+      .timeline-scroll-wrapper {
+        padding: 0 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" data-page="timeline"></header>
+  <main>
+    <p class="eyebrow">Our journey</p>
+    <h1>Software timeline</h1>
+    <p class="subtitle">2017 &ndash; 2028</p>
+    <p class="scroll-hint" id="scroll-hint">Scroll left or right to explore the timeline.</p>
+
+    <div class="timeline-scroll-wrapper">
+      <button class="scroll-button scroll-left" id="scroll-left" aria-label="Scroll left">‹</button>
+      <section class="timeline-scroll" aria-label="Timeline from 2017 to 2028" aria-describedby="scroll-hint" tabindex="0">
+      <div class="timeline">
+        <svg class="connections" aria-hidden="true"></svg>
+        <div class="lanes above-cards"></div>
+        <div class="lanes bar-lanes above-bars"></div>
+        <div class="axis" aria-hidden="true">
+          <span class="year" style="left: 0%">2017</span>
+          <span class="year" style="left: 9.0909%">2018</span>
+          <span class="year" style="left: 18.1818%">2019</span>
+          <span class="year" style="left: 27.2727%">2020</span>
+          <span class="year" style="left: 36.3636%">2021</span>
+          <span class="year" style="left: 45.4545%">2022</span>
+          <span class="year" style="left: 54.5455%">2023</span>
+          <span class="year" style="left: 63.6364%">2024</span>
+          <span class="year" style="left: 72.7273%">2025</span>
+          <span class="year" style="left: 81.8182%">2026</span>
+          <span class="year" style="left: 90.9091%">2027</span>
+          <span class="year" style="left: 100%">2028</span>
+        </div>
+        <div class="lanes bar-lanes below-bars"></div>
+        <div class="lanes below-cards"></div>
+        <div id="events"></div>
+      </section>
+      <button class="scroll-button scroll-right" id="scroll-right" aria-label="Scroll right">›</button>
+    </div>
+  </main>
+  <script>
+    const firstYear = 2017;
+    const lastYear = 2028;
+    const pixelsPerYear = 180;
+    const bubbleWidth = 250;
+    const bubbleGap = 12;
+    const timelineWidth = (lastYear - firstYear) * pixelsPerYear;
+    const colorClasses = ['teal', 'orange', 'blue', 'purple', 'rose', 'slate', 'indigo', 'emerald', 'cyan', 'coral', 'violet', 'amber'];
+    const timeline = document.querySelector('.timeline');
+    const connections = document.querySelector('.connections');
+    const cardLanes = [[], []];
+    const barLanes = [[], []];
+    const cardContainers = [
+      document.querySelector('.above-cards'),
+      document.querySelector('.below-cards')
+    ];
+    const barContainers = [
+      document.querySelector('.above-bars'),
+      document.querySelector('.below-bars')
+    ];
+    const placements = [];
+    const eventsContainer = document.getElementById('events');
+
+    async function loadTimelineData() {
+      const response = await fetch('./timeline-data.json?t=' + Date.now());
+      const data = await response.json();
+      return data.events;
+    }
+
+    function createPhotoPlaceholder(color) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'photo-placeholder');
+      svg.setAttribute('viewBox', '0 0 88 64');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Photo placeholder');
+      
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('width', '88');
+      rect.setAttribute('height', '64');
+      const bgColor = getComputedStyle(document.documentElement).getPropertyValue(`--${color}-bg`);
+      rect.setAttribute('fill', bgColor || '#f0f0f0');
+      
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', '64');
+      circle.setAttribute('cy', '20');
+      circle.setAttribute('r', '6');
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue(`--${color}-accent`);
+      circle.setAttribute('fill', accentColor || '#999');
+      
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M0 64 28 30 47 50 58 38 88 64Z');
+      const pathColor = getComputedStyle(document.documentElement).getPropertyValue(`--${color}-path`);
+      path.setAttribute('fill', pathColor || '#ccc');
+      
+      svg.append(rect, circle, path);
+      return svg;
+    }
+
+    function createEventElement(eventData, index) {
+      const article = document.createElement('article');
+      article.className = 'event';
+      const colorClass = colorClasses[index % colorClasses.length];
+      article.classList.add(colorClass);
+      article.dataset.start = eventData.startDate;
+      article.dataset.end = eventData.endDate;
+      article.dataset.title = eventData.title;
+      if (eventData.description) article.dataset.description = eventData.description;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      const label = document.createElement('span');
+      label.className = 'bubble-label';
+      label.textContent = eventData.title;
+      bubble.append(label);
+
+      if (eventData.description) {
+        const description = document.createElement('p');
+        description.textContent = eventData.description;
+        bubble.append(description);
+      }
+
+      const dateRange = document.createElement('span');
+      dateRange.className = 'date-range';
+      dateRange.textContent = `${eventData.startDate} to ${eventData.endDate}`;
+      bubble.append(dateRange);
+
+      if (eventData.photo) {
+        const photoPlaceholder = createPhotoPlaceholder(colorClass);
+        bubble.append(photoPlaceholder);
+      }
+
+      if (eventData.partners) {
+        const partnersEl = document.createElement('p');
+        partnersEl.textContent = `Partners: ${eventData.partners}`;
+        partnersEl.style.marginTop = '7px';
+        partnersEl.style.fontSize = '14px';
+        bubble.append(partnersEl);
+      }
+
+      if (eventData.links) {
+        const linksEl = document.createElement('div');
+        linksEl.style.marginTop = '10px';
+        linksEl.style.borderTop = '1px solid var(--bubble-border)';
+        linksEl.style.paddingTop = '8px';
+        
+        const linksLabel = document.createElement('p');
+        linksLabel.textContent = 'Links:';
+        linksLabel.style.margin = '0 0 6px 0';
+        linksLabel.style.fontSize = '12px';
+        linksLabel.style.fontWeight = '700';
+        linksLabel.style.color = 'var(--label-color)';
+        linksEl.append(linksLabel);
+        
+        if (Array.isArray(eventData.links)) {
+          eventData.links.forEach(link => {
+            const linkEl = document.createElement('a');
+            linkEl.href = link.url;
+            linkEl.textContent = link.title;
+            linkEl.style.display = 'block';
+            linkEl.style.fontSize = '13px';
+            linkEl.style.color = 'var(--bar-color)';
+            linkEl.style.textDecoration = 'none';
+            linkEl.style.marginBottom = '4px';
+            linkEl.style.wordBreak = 'break-word';
+            linkEl.target = '_blank';
+            linkEl.rel = 'noopener noreferrer';
+            linkEl.addEventListener('mouseover', () => {
+              linkEl.style.textDecoration = 'underline';
+            });
+            linkEl.addEventListener('mouseout', () => {
+              linkEl.style.textDecoration = 'none';
+            });
+            linksEl.append(linkEl);
+          });
+        } else if (typeof eventData.links === 'string') {
+          const linkEl = document.createElement('a');
+          linkEl.href = eventData.links;
+          linkEl.textContent = eventData.links;
+          linkEl.style.display = 'block';
+          linkEl.style.fontSize = '13px';
+          linkEl.style.color = 'var(--bar-color)';
+          linkEl.style.textDecoration = 'none';
+          linkEl.style.wordBreak = 'break-word';
+          linkEl.target = '_blank';
+          linkEl.rel = 'noopener noreferrer';
+          linkEl.addEventListener('mouseover', () => {
+            linkEl.style.textDecoration = 'underline';
+          });
+          linkEl.addEventListener('mouseout', () => {
+            linkEl.style.textDecoration = 'none';
+          });
+          linksEl.append(linkEl);
+        }
+        
+        bubble.append(linksEl);
+      }
+
+      const bar = document.createElement('div');
+      bar.className = 'event-bar';
+      bar.setAttribute('aria-hidden', 'true');
+
+      article.append(bubble, bar);
+      return article;
+    }
+
+    async function initializeTimeline() {
+      const eventDataList = await loadTimelineData();
+      const events = eventDataList.map((data, index) => createEventElement(data, index));
+      eventsContainer.append(...events);
+      
+      const dateGroups = new Map();
+      events.forEach((event, index) => {
+        const key = `${index % 2}:${event.dataset.start}:${event.dataset.end}`;
+        if (!dateGroups.has(key)) dateGroups.set(key, []);
+        dateGroups.get(key).push(event);
+      });
+
+      function addLane(lanes, container, side) {
+        const element = document.createElement('div');
+        element.className = 'lane';
+        const lane = { element, bounds: [] };
+        lanes.push(lane);
+        if (side === 0) container.prepend(element);
+        else container.append(element);
+        return lane;
+      }
+
+      function findBubbleLeft(lane, preferred, width, canMove) {
+        const candidates = [preferred];
+        if (canMove) {
+          lane.bounds.forEach(([left, right]) => {
+            candidates.push(left - width - bubbleGap, right + bubbleGap);
+          });
+        }
+        return candidates
+          .filter(left => left >= 0 && left + width <= timelineWidth)
+          .filter(left => lane.bounds.every(([start, end]) =>
+            left >= end + bubbleGap || left + width + bubbleGap <= start
+          ))
+          .sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred))[0];
+      }
+
+      events.forEach((event, index) => {
+        const start = Number(event.dataset.start);
+        const end = Number(event.dataset.end);
+        if (!Number.isInteger(start) || !Number.isInteger(end) ||
+            start < firstYear || end > lastYear || end <= start) {
+          throw new Error(`Invalid timeline dates: ${event.dataset.start} to ${event.dataset.end}`);
+        }
+
+        const left = (start - firstYear) * pixelsPerYear;
+        const right = (end - firstYear) * pixelsPerYear;
+        const center = (left + right) / 2;
+        const side = index % 2;
+        const group = dateGroups.get(`${side}:${event.dataset.start}:${event.dataset.end}`);
+        const perRow = Math.min(group.length, Math.max(1, Math.floor((right - left + bubbleGap) / (90 + bubbleGap))));
+        let width = group.length > 1
+          ? Math.min(bubbleWidth, (right - left - bubbleGap * (perRow - 1)) / perRow)
+          : bubbleWidth;
+        // Make "New Feature Industry Communication Standards" less wide
+        if (event.dataset.title === 'New Feature' && event.dataset.description === 'Industry Communication Standards') {
+          width = Math.max(150, width * 0.65);
+        }
+        const preferred = group.length > 1
+          ? left + (group.indexOf(event) % perRow) * (width + bubbleGap)
+          : Math.max(0, Math.min(center - width / 2, timelineWidth - width));
+        let cardLane;
+        let bubbleLeft;
+        for (const candidate of cardLanes[side]) {
+          const position = findBubbleLeft(candidate, preferred, width, group.length === 1);
+          if (position !== undefined) {
+            cardLane = candidate;
+            bubbleLeft = position;
+            break;
+          }
+        }
+        if (!cardLane) {
+          cardLane = addLane(cardLanes[side], cardContainers[side], side);
+          bubbleLeft = preferred;
+        }
+        cardLane.bounds.push([bubbleLeft, bubbleLeft + width]);
+
+        let barLane = barLanes[side].find(lane => lane.bounds.every(
+          ([start, end]) => left >= end || right <= start
+        ));
+        if (!barLane) barLane = addLane(barLanes[side], barContainers[side], side);
+        barLane.bounds.push([left, right]);
+
+        const bubble = event.querySelector('.bubble');
+        const bar = event.querySelector('.event-bar');
+        const color = [...event.classList].find(name => name !== 'event');
+        bubble.classList.add(color);
+        if (width < 160) bubble.classList.add('compact');
+        bar.classList.add(color);
+        bubble.style.setProperty('--bubble-left', `${bubbleLeft}px`);
+        bubble.style.setProperty('--bubble-width', `${width}px`);
+        bar.style.setProperty('--bar-left', `${left}px`);
+        bar.style.setProperty('--bar-width', `${right - left}px`);
+        cardLane.element.append(bubble);
+        barLane.element.append(bar);
+        placements.push({ bubble, bar, side });
+        event.remove();
+      });
+
+      function findRoute(start, targets, obstacles, minY, maxY) {
+        const minX = -20;
+        const maxX = timelineWidth + 20;
+        const xs = new Set([minX, maxX, start.x, ...targets.map(point => point.x)]);
+        const ys = new Set([minY, maxY, start.y, ...targets.map(point => point.y)]);
+        obstacles.forEach(rect => {
+          if (rect.left >= minX && rect.left <= maxX) xs.add(rect.left);
+          if (rect.right >= minX && rect.right <= maxX) xs.add(rect.right);
+          if (rect.top >= minY && rect.top <= maxY) ys.add(rect.top);
+          if (rect.bottom >= minY && rect.bottom <= maxY) ys.add(rect.bottom);
+        });
+        const columns = [...xs].sort((a, b) => a - b);
+        const rows = [...ys].sort((a, b) => a - b);
+        const key = (x, y, direction) => (y * columns.length + x) * 3 + direction;
+        const clear = (x1, y1, x2, y2) => obstacles.every(rect =>
+          x1 === x2
+            ? !(x1 > rect.left && x1 < rect.right &&
+                Math.max(y1, y2) > rect.top && Math.min(y1, y2) < rect.bottom)
+            : !(y1 > rect.top && y1 < rect.bottom &&
+                Math.max(x1, x2) > rect.left && Math.min(x1, x2) < rect.right)
+        );
+        const startKey = key(columns.indexOf(start.x), rows.indexOf(start.y), 0);
+        const targetPositions = new Set(targets.map(point =>
+          rows.indexOf(point.y) * columns.length + columns.indexOf(point.x)
+        ));
+        const distances = new Map([[startKey, 0]]);
+        const previous = new Map();
+        const pending = new Set([startKey]);
+
+        while (pending.size) {
+          let current;
+          for (const candidate of pending) {
+            if (current === undefined || distances.get(candidate) < distances.get(current)) current = candidate;
+          }
+          pending.delete(current);
+          const position = Math.floor(current / 3);
+          const direction = current % 3;
+          if (targetPositions.has(position)) {
+            const route = [];
+            for (let point = current; point !== undefined; point = previous.get(point)) {
+              const position = Math.floor(point / 3);
+              route.push([columns[position % columns.length], rows[Math.floor(position / columns.length)]]);
+            }
+            return route.reverse();
+          }
+          const x = position % columns.length;
+          const y = Math.floor(position / columns.length);
+          for (const [nextX, nextY] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+            if (nextX < 0 || nextX >= columns.length || nextY < 0 || nextY >= rows.length ||
+                !clear(columns[x], rows[y], columns[nextX], rows[nextY])) continue;
+            const nextDirection = nextX === x ? 2 : 1;
+            const next = key(nextX, nextY, nextDirection);
+            const distance = distances.get(current) +
+              Math.abs(columns[x] - columns[nextX]) + Math.abs(rows[y] - rows[nextY]) +
+              (direction && direction !== nextDirection ? 6 : 0);
+            if (distance < (distances.get(next) ?? Infinity)) {
+              distances.set(next, distance);
+              previous.set(next, current);
+              pending.add(next);
+            }
+          }
+        }
+        throw new Error('Unable to route a timeline connector around the other milestones.');
+      }
+
+      function drawConnections() {
+        const origin = timeline.getBoundingClientRect();
+        const axis = timeline.querySelector('.axis').getBoundingClientRect();
+        const routedLines = [[], []];
+        connections.replaceChildren();
+        placements.forEach(({ bubble, bar, side }) => {
+          const card = bubble.getBoundingClientRect();
+          const segment = bar.getBoundingClientRect();
+          const start = {
+            x: card.left + card.width / 2 - origin.left,
+            y: (side === 0 ? card.bottom : card.top) - origin.top
+          };
+          const barLeft = segment.left - origin.left;
+          const barRight = segment.right - origin.left;
+          const barMiddle = (segment.top + segment.bottom) / 2 - origin.top;
+          const targets = [
+            { x: (barLeft + barRight) / 2, y: (side === 0 ? segment.top : segment.bottom) - origin.top },
+            { x: barLeft, y: barMiddle },
+            { x: barRight, y: barMiddle }
+          ];
+          const obstacles = placements.filter(other => other.side === side).flatMap(other =>
+            [other.bubble, other.bar].map(element => {
+              const rect = element.getBoundingClientRect();
+              const padding = element === bubble || element === bar ? 0 : 2;
+              return {
+                left: rect.left - origin.left - padding,
+                right: rect.right - origin.left + padding,
+                top: rect.top - origin.top - padding,
+                bottom: rect.bottom - origin.top + padding
+              };
+            })
+          );
+          obstacles.push(...routedLines[side]);
+          const minY = side === 0 ? 0 : axis.bottom - origin.top;
+          const maxY = side === 0 ? axis.top - origin.top : origin.height;
+          const route = findRoute(start, targets, obstacles, minY, maxY);
+          for (let index = 1; index < route.length; index++) {
+            const [x1, y1] = route[index - 1];
+            const [x2, y2] = route[index];
+            routedLines[side].push({
+              left: Math.min(x1, x2) - 2,
+              right: Math.max(x1, x2) + 2,
+              top: Math.min(y1, y2) - 2,
+              bottom: Math.max(y1, y2) + 2
+            });
+          }
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', route.map(([x, y], index) => `${index ? 'L' : 'M'} ${x} ${y}`).join(' '));
+          path.setAttribute('stroke', getComputedStyle(bar).getPropertyValue('--connector-color'));
+          connections.append(path);
+        });
+      }
+
+      const observer = new ResizeObserver(drawConnections);
+      observer.observe(timeline);
+      placements.forEach(({ bubble, bar }) => {
+        observer.observe(bubble);
+        observer.observe(bar);
+      });
+      drawConnections();
+    }
+
+    function initializeScrollButtons() {
+      const timelineScroll = document.querySelector('.timeline-scroll');
+      const scrollLeftBtn = document.getElementById('scroll-left');
+      const scrollRightBtn = document.getElementById('scroll-right');
+      const scrollAmount = 400;
+
+      function updateButtonStates() {
+        const hasScrollLeft = timelineScroll.scrollLeft > 0;
+        const hasScrollRight = timelineScroll.scrollLeft < timelineScroll.scrollWidth - timelineScroll.clientWidth - 10;
+
+        if (hasScrollLeft) {
+          scrollLeftBtn.classList.add('visible');
+          scrollLeftBtn.disabled = false;
+        } else {
+          scrollLeftBtn.classList.remove('visible');
+        }
+
+        if (hasScrollRight) {
+          scrollRightBtn.classList.add('visible');
+          scrollRightBtn.disabled = false;
+        } else {
+          scrollRightBtn.classList.remove('visible');
+        }
+      }
+
+      scrollLeftBtn.addEventListener('click', () => {
+        timelineScroll.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+      });
+
+      scrollRightBtn.addEventListener('click', () => {
+        timelineScroll.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      });
+
+      timelineScroll.addEventListener('scroll', updateButtonStates);
+      window.addEventListener('resize', updateButtonStates);
+
+      updateButtonStates();
+    }
+
+    initializeTimeline().catch(error => console.error('Error loading timeline:', error));
+    initializeScrollButtons();
+  </script>
+</body>
+</html>

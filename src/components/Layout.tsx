@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
@@ -25,37 +25,23 @@ export default function Layout() {
     { label: 'Home', path: '/', icon: <HomeIcon /> },
     { label: 'Capabilities', path: '/#capabilities', icon: <InfoIcon /> },
     { label: 'Active Work', path: '/#active-work', icon: <InfoIcon /> },
-    { label: 'History', path: '/#history', icon: <InfoIcon /> },
+    { label: 'Timeline', path: '/timeline.html', icon: <InfoIcon /> },
+    { label: 'Scale', path: '/scales.html', icon: <InfoIcon /> },
     { label: 'Virtual Tour', path: '/virtual-tour', icon: <TourIcon /> },
   ]
 
   const currentTab = routes.findIndex((r) => r.path === location.pathname)
 
-  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
-    const route = routes[newValue]
-    if (route) {
-      if (route.path === '/#capabilities') {
-        navigate('/')
-        setTimeout(() => {
-          document.getElementById('capabilities')?.scrollIntoView({ behavior: 'smooth' })
-        }, 100)
-      } else if (route.path === '/#active-work') {
-        navigate('/')
-        setTimeout(() => {
-          document.getElementById('active-work')?.scrollIntoView({ behavior: 'smooth' })
-        }, 100)
-      } else if (route.path === '/#history') {
-        navigate('/')
-        setTimeout(() => {
-          document.getElementById('history')?.scrollIntoView({ behavior: 'smooth' })
-        }, 100)
-      } else {
-        navigate(route.path)
-      }
+  useEffect(() => {
+    if (location.pathname !== '/') return
+    if (location.hash === '#virtual-tour') {
+      navigate('/virtual-tour', { replace: true })
+    } else if (location.hash === '#capabilities' || location.hash === '#active-work') {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView()
     }
-  }
+  }, [location.pathname, location.hash, navigate])
 
-  const handleBottomNavChange = (_: any, newValue: number) => {
+  const handleNavigationChange = (_: React.SyntheticEvent, newValue: number) => {
     const route = routes[newValue]
     if (route) {
       if (route.path === '/#capabilities') {
@@ -68,11 +54,8 @@ export default function Layout() {
         setTimeout(() => {
           document.getElementById('active-work')?.scrollIntoView({ behavior: 'smooth' })
         }, 100)
-      } else if (route.path === '/#history') {
-        navigate('/')
-        setTimeout(() => {
-          document.getElementById('history')?.scrollIntoView({ behavior: 'smooth' })
-        }, 100)
+      } else if (route.path === '/timeline.html' || route.path === '/scales.html') {
+        window.location.assign(`${import.meta.env.BASE_URL}${route.path.slice(1)}`)
       } else {
         navigate(route.path)
       }
@@ -106,7 +89,7 @@ export default function Layout() {
           {!isMobile && (
             <Tabs 
               value={currentTab >= 0 ? currentTab : false} 
-              onChange={handleTabChange} 
+              onChange={handleNavigationChange}
               textColor="inherit" 
               TabIndicatorProps={{
                 style: { height: 4, backgroundColor: '#d3a133' }
@@ -144,7 +127,7 @@ export default function Layout() {
 
       {/* Bottom navigation on mobile */}
       {isMobile && (
-        <BottomNavigation showLabels value={currentTab >= 0 ? currentTab : -1} onChange={handleBottomNavChange}>
+        <BottomNavigation showLabels value={currentTab >= 0 ? currentTab : -1} onChange={handleNavigationChange} sx={{ maxWidth: '100%', overflowX: 'auto', justifyContent: 'flex-start' }}>
           {routes.map((r) => (
             <BottomNavigationAction key={r.path} label={r.label} icon={r.icon} />
           ))}

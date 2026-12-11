@@ -1,19 +1,60 @@
-import { Container, Typography, Box, Button, Card, CardContent, CardActions } from '@mui/material'
+import { Container, Typography, Box, Button, Card, CardActionArea, CardContent, CardActions, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
+import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import TuneIcon from '@mui/icons-material/Tune'
 import BoltIcon from '@mui/icons-material/Bolt'
 import SecurityIcon from '@mui/icons-material/Security'
 import DeviceThermostatIcon from '@mui/icons-material/DeviceThermostat'
 import CastForEducation from '@mui/icons-material/CastForEducation'
+import DnsIcon from '@mui/icons-material/Dns'
 
 export default function Home() {
+  const [selectedCard, setSelectedCard] = useState<number | null>(null)
   const cards = [
-    { title: 'Controls', description: 'Text here.', icon: <TuneIcon fontSize="large" color="primary" /> },
-    { title: 'Cybersecurity', description: 'Text here.', icon: <SecurityIcon fontSize="large" color="primary" /> },
-    { title: 'DERMS and Microgrid', description: 'Text here.', icon: <BoltIcon fontSize="large" color="primary" /> },
-    { title: 'Thermal Energy Systems', description: 'Text here.', icon: <DeviceThermostatIcon fontSize="large" color="primary" /> },
-    { title: 'Cybersecurity', description: 'Text Here', icon: <SecurityIcon fontSize="large" color="primary" /> },
-    { title: 'Workforce Training', description: 'Text here', icon: <CastForEducation fontSize="large" color="primary" /> },
+    {
+      title: 'Controls',
+      icon: <TuneIcon fontSize="large" color="primary" />,
+      description: 'PACER interfaces with a diverse range of energy control systems, extending from grid operational technology (OT) to commercial HVAC and residential end devices.',
+      image: 'controls2.png',
+      imageAlt: 'Diagram showing PACER bridging grid operational technology, commercial HVAC, and residential end devices',
+    },
+    {
+      title: 'Cybersecurity',
+      icon: <SecurityIcon fontSize="large" color="primary" />,
+      description: 'Closed-loop emulation environments to develop and demonstrate novel technologies that improve cyber security posture for hardwired and cloud-connected devices.',
+      image: 'cyber-76097.png',
+      imageAlt: 'Cybersecurity testing infrastructure showing network security layers and threat detection systems',
+    },
+    {
+      title: 'DERMS and Microgrid',
+      icon: <BoltIcon fontSize="large" color="primary" />,
+      description: 'Interfaces with commercial-off-the-shelf DERMS for lab or field testing of microgrid control, demand response, and grid integration scenarios.',
+      image: 'illustration_military_base_microgrid.png',
+      imageAlt: 'Illustration of a military base microgrid showing distributed energy resources and control systems',
+    },
+    {
+      title: 'Thermal Energy Systems',
+      icon: <DeviceThermostatIcon fontSize="large" color="primary" />,
+      description: 'Testing and validation of thermal energy systems including district systems, advanced HVAC, and thermal storage solutions.',
+      image: 'themal-systems.png',
+      imageAlt: 'Thermal energy systems diagram showing buildings connected to district energy systems, advanced HVAC, and thermal storage solutions',
+    },
+    {
+      title: 'Data Centers',
+      icon: <DnsIcon fontSize="large" color="primary" />,
+      description: 'PACER accelerates the deployment of emerging data center technologies by providing a high-fidelity emulation environment to rigorously test and verify cooling strategies against the Controls Validation Protocol (CVP) before they touch live critical infrastructure.',
+      image: '101315.jpg',
+      imageAlt: 'A blade server in the High-Performance Computing Data Center at the Energy Systems Integration Facility (Photo by Joe DelNero / NLR 101315)',
+    },
+    {
+      title: 'Workforce Training',
+      icon: <CastForEducation fontSize="large" color="primary" />,
+      description: 'Hands-on workforce training programs for cyber security, buildings automation, and grid-interactive systems.',
+      image: 'iconnect.png',
+      imageAlt: 'Training session showing participants learning building automation and grid-interactive systems',
+    },
   ]
+  const selectedCapability = selectedCard === null ? null : cards[selectedCard]
   return (
     <Container maxWidth="lg">
       <Box sx={{ my: 4 }}>
@@ -91,7 +132,7 @@ export default function Home() {
             }}
           >
             <img 
-              src="/images/banner.png" 
+              src={`${import.meta.env.BASE_URL}images/banner.png`}
               alt="Banner" 
               style={{ 
                 width: '100%', 
@@ -108,22 +149,42 @@ export default function Home() {
 
         <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2, alignItems: 'stretch' }}>
           {cards.map((card, i) => (
-            <Box key={i} sx={{ display: 'flex' }}>
+            <Box key={card.title} sx={{ display: 'flex' }}>
               <Card elevation={3} sx={{ display: 'flex', flexDirection: 'column', height: 260, width: '100%' }}>
-                <CardContent sx={{ flexGrow: 1, overflow: 'hidden' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                    {card.icon}
-                    <Typography variant="h3" sx={{ whiteSpace: 'normal', wordBreak: 'break-word', m: 0 }}>{card.title}</Typography>
-                  </Box>
-                  <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>{card.description}</Typography>
-                </CardContent>
+                <CardActionArea onClick={() => setSelectedCard(i)} aria-label={`Learn more about ${card.title}`} sx={{ flexGrow: 1, display: 'flex', alignItems: 'flex-start' }}>
+                  <CardContent sx={{ width: '100%' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                      {card.icon}
+                      <Typography variant="h3" component="h3" sx={{ whiteSpace: 'normal', wordBreak: 'break-word', m: 0 }}>{card.title}</Typography>
+                    </Box>
+                  </CardContent>
+                </CardActionArea>
                 <CardActions>
-                  <Button size="small">Learn more</Button>
+                  <Button size="small" onClick={() => setSelectedCard(i)} aria-label={`Learn more about ${card.title}`}>Learn more</Button>
                 </CardActions>
               </Card>
             </Box>
           ))}
         </Box>
+
+        <Dialog open={selectedCapability !== null} onClose={() => setSelectedCard(null)} maxWidth="md" fullWidth aria-labelledby="capability-dialog-title" aria-describedby="capability-dialog-description">
+          {selectedCapability && (
+            <>
+              <DialogTitle id="capability-dialog-title">{selectedCapability.title}</DialogTitle>
+              <DialogContent>
+                <Typography variant="body1" paragraph id="capability-dialog-description">
+                  {selectedCapability.description}
+                </Typography>
+                <Box sx={{ mt: 2, textAlign: 'center' }}>
+                  <img src={`${import.meta.env.BASE_URL}images/${selectedCapability.image}`} alt={selectedCapability.imageAlt} style={{ maxWidth: '100%', height: 'auto', borderRadius: 8 }} />
+                </Box>
+              </DialogContent>
+              <DialogActions>
+                <Button onClick={() => setSelectedCard(null)}>Close</Button>
+              </DialogActions>
+            </>
+          )}
+        </Dialog>
 
              <Typography variant="h2" component="h2" gutterBottom sx={{ mt: 4 }} id="active-work">
        Active Work
@@ -161,7 +222,7 @@ export default function Home() {
           overflow: 'hidden'
         }}>
           <img 
-            src="/images/timeline.png" 
+            src={`${import.meta.env.BASE_URL}images/timeline.png`}
             alt="History Timeline" 
             style={{ 
               width: '100%', 
@@ -173,7 +234,7 @@ export default function Home() {
 
 
         <Box sx={{ mt: 3 }}>
-          <Button variant="contained" href="/virtual-tour">
+          <Button variant="contained" component={Link} to="/virtual-tour">
             Take the Virtual Tour
           </Button>
         </Box>

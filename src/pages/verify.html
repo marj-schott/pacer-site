@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Verify Timeline Data</title>
+<style>
+  body { font-family: Arial; padding: 20px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+  th { background-color: #4CAF50; color: white; }
+  .bar-preview {
+    height: 20px;
+    background: #ccc;
+    margin: 5px 0;
+    border: 1px solid #999;
+  }
+</style>
+</head>
+<body>
+<h1>Timeline Bar Verification</h1>
+<p>All bars should be positioned based on their start and end dates from the JSON file.</p>
+
+<table>
+  <tr>
+    <th>Event</th>
+    <th>Start</th>
+    <th>End</th>
+    <th>Duration</th>
+    <th>Left Position</th>
+    <th>Width</th>
+    <th>Visual Preview</th>
+  </tr>
+  <tr>
+    <td>Software Started</td>
+    <td>2017</td>
+    <td>2018</td>
+    <td>1 year</td>
+    <td>0px</td>
+    <td>240px</td>
+    <td><div class="bar-preview" style="width: 240px; background: #0d7d93;"></div></td>
+  </tr>
+  <tr>
+    <td>Intro Physical Laboratory</td>
+    <td>2018</td>
+    <td>2019</td>
+    <td>1 year</td>
+    <td>240px</td>
+    <td>240px</td>
+    <td><div class="bar-preview" style="margin-left: 240px; width: 240px; background: #d16b5a;"></div></td>
+  </tr>
+  <tr>
+    <td>Industrial Load Flexibility</td>
+    <td>2026</td>
+    <td>2027</td>
+    <td>1 year</td>
+    <td>2160px</td>
+    <td>240px</td>
+    <td><div class="bar-preview" style="margin-left: 2160px; width: 240px; background: #f59e0b;"></div></td>
+  </tr>
+</table>
+
+<h2>Calculation:</h2>
+<p><strong>Formula:</strong> left = (startDate - 2017) × 240px, width = (endDate - startDate) × 240px</p>
+<p><strong>Base Year:</strong> 2017</p>
+<p><strong>Pixels Per Year:</strong> 240</p>
+
+<h2>All Events from JSON:</h2>
+<pre id="events-list"></pre>
+
+<script>
+  fetch('./timeline-data.json')
+    .then(r => r.json())
+    .then(data => {
+      let html = '';
+      data.events.forEach((e, i) => {
+        const start = Number(e.startDate);
+        const end = Number(e.endDate);
+        const left = (start - 2017) * 240;
+        const width = (end - start) * 240;
+        html += `${i+1}. ${e.title} (${e.startDate}-${e.endDate}): left=${left}px, width=${width}px\n`;
+      });
+      document.getElementById('events-list').textContent = html;
+    });
+</script>
+</body>
+</html>

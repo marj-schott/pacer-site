@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PACER at Every Scale</title>
+  <link rel="stylesheet" href="./site-navigation.css">
+  <script src="./site-navigation.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      font-family: "Roboto", sans-serif;
+      background: #003a69;
+      color: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 0;
+      background: linear-gradient(to bottom, #003a69 0%, #125684 50%, #011828 100%);
+    }
+
+    main {
+      width: 100%;
+      padding: clamp(16px, 3vw, 36px);
+      padding-left: 0;
+    }
+
+    main::before {
+      content: "\00a0";
+      display: block;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+    }
+
+    h1 {
+      margin: 0;
+      padding-left: 10%;
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: -.035em;
+    }
+
+    .scale-tabs {
+      position: relative;
+      display: flex;
+      margin: 0 50px;
+      font-family: "Roboto Condensed", sans-serif;
+    }
+
+    .scale-tabs::before {
+      content: "";
+      position: absolute;
+      top: 11px;
+      left: 12.5%;
+      right: 12.5%;
+      height: 2px;
+      background: #64caff;
+      box-shadow: 0 0 8px 2px #42b8ff;
+    }
+
+    .scale-tab {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      padding: 0 4px;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .scale-tab::before {
+      content: "";
+      display: block;
+      width: 24px;
+      height: 24px;
+      margin: 0 auto 10px;
+      border: 2px solid #8bd8ff;
+      border-radius: 50%;
+      background: #003a69;
+    }
+
+    .scale-tab[aria-selected="true"] { font-weight: 700; }
+
+    .scale-tab[aria-selected="true"]::before {
+      background: #64caff;
+      box-shadow: 0 0 10px 2px #42b8ff;
+    }
+
+    .scale-tab:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+      padding: 50px 10%;
+      font-family: "Roboto", sans-serif;
+    }
+
+    .columns[hidden] { display: none; }
+    .columns p { margin: 0; }
+
+    .info-panel {
+      padding: 20px;
+      border-radius: 8px;
+      background: #fff;
+      color: #233447;
+      font-style: italic;
+    }
+
+    .info-panel blockquote {
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    .info-panel .quote-attribution {
+      margin-top: 16px;
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    .intro-text {
+      display: flex;
+      align-items: center;
+      color: #fff;
+      font-size: 24pt;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .feature-image {
+      display: block;
+      grid-column: 1 / -1;
+      width: 100%;
+      height: auto;
+      margin-top: 30px;
+    }
+
+    @media (max-width: 600px) {
+      .columns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" data-page="scale"></header>
+  <main>
+    <h1>PACER at Every Scale</h1>
+  </main>
+  <nav class="scale-tabs" role="tablist" aria-label="Explore scales">
+    <button class="scale-tab" id="tab-unit" role="tab" aria-selected="true" aria-controls="panel-unit" type="button">Unit</button>
+    <button class="scale-tab" id="tab-building" role="tab" aria-selected="false" aria-controls="panel-building" tabindex="-1" type="button">Whole Building</button>
+    <button class="scale-tab" id="tab-microgrid" role="tab" aria-selected="false" aria-controls="panel-microgrid" tabindex="-1" type="button">Microgrid</button>
+    <button class="scale-tab" id="tab-grid" role="tab" aria-selected="false" aria-controls="panel-grid" tabindex="-1" type="button">Grid</button>
+  </nav>
+  <section class="columns" id="panel-unit" role="tabpanel" aria-labelledby="tab-unit" tabindex="0">
+    <div class="intro-text">
+      <p>Unit scale placeholder text</p>
+    </div>
+    <div class="info-panel">
+      <blockquote><p><q>Unit quote placeholder</q></p></blockquote>
+      <p class="quote-attribution">Name, Position</p>
+    </div>
+    <img class="feature-image" src="images/unit-rtu.png" alt="Rooftop unit controls hardware connected to a simulation">
+  </section>
+  <section class="columns" id="panel-building" role="tabpanel" aria-labelledby="tab-building" tabindex="0" hidden>
+    <div class="intro-text"><p>Evaluate the performance of a super intelligence-based supervisory control product on the emulated Target retail facility.</p></div>
+    <div class="info-panel">
+      <blockquote><p>“Target Corporation is interested in leveraging Artificial Intelligence (AI)  to improve building HVAC operations and reduce energy costs.  However, we need to fully understand, validate, and vet these controls to determine the benefits and risks prior to implementing at a physical location. A laboratory platform that can de-risk AI controls would be very helpful to reduce the risk of applying novel AI technologies on fully functioning Target stores. Understanding how AI systems work, how to constrain their operation, and how to resort to traditional control in emergencies are all critical for Target to be comfortable deploying AI technologies in the field.”</p></blockquote>
+      <p class="quote-attribution">—Robert King, Director Mechanical Engineering for Target Corporation</p>
+      
+    </div>
+    <img class="feature-image" src="images/whole-bldg-target.png" alt="Building controls hardware connected to a simulation of a Target store">
+  </section>
+  <section class="columns" id="panel-microgrid" role="tabpanel" aria-labelledby="tab-microgrid" tabindex="0" hidden>
+    <div class="intro-text"><p>Microgrid scale placeholder text</p></div>
+    <div class="info-panel">
+      <blockquote><p><q>Microgrid quote placeholder</q></p></blockquote>
+      <p class="quote-attribution">Name, Position</p>
+    </div>
+    <svg class="feature-image" viewBox="0 0 1000 300" role="img" aria-label="Microgrid image placeholder">
+      <rect width="1000" height="300" rx="8" fill="#e9f4fa"/>
+      <path d="M350 205v-75l60-45 60 45v75zM530 205V85h110v120zM470 165h60M330 205h330" fill="none" stroke="#0079c2" stroke-width="8"/>
+      <circle cx="500" cy="165" r="14" fill="#e9f4fa" stroke="#0079c2" stroke-width="8"/>
+      <text x="500" y="270" text-anchor="middle" fill="#003a69" font-family="Roboto, sans-serif" font-size="24">Microgrid image placeholder</text>
+    </svg>
+  </section>
+  <section class="columns" id="panel-grid" role="tabpanel" aria-labelledby="tab-grid" tabindex="0" hidden>
+    <div class="intro-text"><p>Grid scale placeholder text</p></div>
+    <div class="info-panel">
+      <blockquote><p><q>Grid quote placeholder</q></p></blockquote>
+      <p class="quote-attribution">Name, Position</p>
+    </div>
+    <svg class="feature-image" viewBox="0 0 1000 300" role="img" aria-label="Grid image placeholder">
+      <rect width="1000" height="300" rx="8" fill="#e9f4fa"/>
+      <path d="M420 210l80-180 80 180M460 120h80M440 165h120M390 90h220M410 60h180" fill="none" stroke="#0079c2" stroke-width="8"/>
+      <text x="500" y="270" text-anchor="middle" fill="#003a69" font-family="Roboto, sans-serif" font-size="24">Grid image placeholder</text>
+    </svg>
+  </section>
+  <script>
+    const tabs = Array.from(document.querySelectorAll('.scale-tab'));
+
+    function selectTab(selectedTab) {
+      tabs.forEach(tab => {
+        const selected = tab === selectedTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', event => {
+        let nextIndex;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        tabs[nextIndex].focus();
+        selectTab(tabs[nextIndex]);
+      });
+    });
+  </script>
+</body>
+</html>
