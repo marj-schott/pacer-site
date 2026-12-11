@@ -90,6 +90,18 @@ export default function Home() {
                 Platform for Advanced Controls Evaluation and Research (PACER) 
               </Typography>
               <Typography variant="h3" component="h2" gutterBottom>
+                What is PACER?
+              </Typography>
+              <Typography variant="body1" paragraph>
+                PACER is a suitcase size, collection of device and supervisory commercial off-the-shelf control equipment and custom hardware used to emulate an entire facility’s control environment in a lab or in the field.
+              </Typography>
+              <Typography variant="h3" component="h2" gutterBottom>
+                Why is PACER important?
+              </Typography>
+              <Typography variant="body1" paragraph>
+                It fills a gap and is a gymnasium where AI can interact and train itself with real systems leading to rapid innovation. Applications are broad: cyber, resilience, enabling more power, workforce training and more!
+              </Typography>
+              <Typography variant="h3" component="h2" gutterBottom>
                 Software
               </Typography>
               <Typography variant="body1" paragraph>
@@ -141,6 +153,12 @@ export default function Home() {
               }} 
             />
           </Box>
+        </Box>
+
+        <Box sx={{ mt: 4, mb: 4, bgcolor: '#2b303a', p: 3, borderRadius: 2, boxShadow: 1 }}>
+          <Typography variant="body1" sx={{ color: 'white' }}>
+            PACER is operated and extended by multidisciplinary teams of engineers, researchers, and technicians who design experiments, maintain the lab stack, interpret results, and translate findings into deployable control strategies, making PACER a combination of software, physical testbed, and skilled human expertise rather than a standalone code repository, testbed, or one-off project.
+          </Typography>
         </Box>
 
         <Typography variant="h2" component="h2" gutterBottom sx={{ mt: 4 }} id="capabilities">
